@@ -102,3 +102,17 @@ def test_token_for_returns_signed_json():
     parsed = json.loads(get_manager().sso().token_for(user))
     assert "userDataJSONBase64" in parsed
     assert json.loads(base64.b64decode(parsed["userDataJSONBase64"]))["id"] == "7"
+
+
+@override_settings(
+    FASTCOMMENTS={
+        "TENANT_ID": "demo",
+        "API_KEY": SECRET,
+        "SSO": {"ENABLED": True, "MODE": "simple"},
+    }
+)
+def test_token_for_simple_is_wrapped():
+    user = _user(id=7, email="a@b.com", username="u")
+    parsed = json.loads(get_manager().sso().token_for(user))
+    assert parsed["simpleSSOUser"]["username"] == "u"
+    assert parsed["simpleSSOUser"]["email"] == "a@b.com"
